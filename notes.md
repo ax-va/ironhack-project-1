@@ -469,7 +469,7 @@ Local Sensitive File
 | ssh                | Local resource name      |
 | public_key_openssh | Computed attribute       |
 
-## 2.5: VPC & Subnets
+### 2.5: VPC & Subnets
 
 | Resource       | CIDR Block    | Auto-assign Public IPv4 |
 |----------------|---------------|-------------------------|
@@ -559,7 +559,7 @@ resource "aws_internet_gateway" "main" {
 
 #### Elastic IP (EIP)
 
-```htc
+```hcl
 # Elastic IP for NAT Gateway
 
 resource "aws_eip" "nat" {
@@ -573,7 +573,7 @@ resource "aws_eip" "nat" {
 
 #### NAT Gateway
 
-```htc
+```hcl
 # NAT Gateway
 
 resource "aws_nat_gateway" "main" {
@@ -593,7 +593,7 @@ resource "aws_nat_gateway" "main" {
 - Route Table: Where are the rules stored?
 - Route: Where should the traffic go?
 
-```htc
+```hcl
 # Public Route Table (with Inline Route Block)
 
 resource "aws_route_table" "public" {
@@ -619,7 +619,7 @@ resource "aws_route_table" "public" {
 
 - Route Table Association: Who uses these rules?
 
-```htc
+```hcl
 resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public.id
   route_table_id = aws_route_table.public.id
@@ -633,7 +633,7 @@ resource "aws_route_table_association" "public" {
 
 #### Private Route Table
 
-```htc
+```hcl
 # Private Route Table
 
 resource "aws_route_table" "private" {
@@ -652,7 +652,7 @@ resource "aws_route_table" "private" {
 
 #### Route Table Associations
 
-```htc
+```hcl
 # Route Table Associations
 
 resource "aws_route_table_association" "worker" {
@@ -667,5 +667,404 @@ resource "aws_route_table_association" "data" {
 ```
 
 ### 2.7: Security Groups
+
+Update `terraform/security.tf` with
+
+```hcl
+# Web Security Group
+
+resource "aws_security_group" "web" {
+  name        = "votingapp-web-${local.student}"
+  description = "Security group for the web server"
+  vpc_id      = aws_vpc.main.id
+
+  tags = {
+    Name = "votingapp-web-sg-${local.student}"
+  }
+}
+
+# Worker Security Group
+
+resource "aws_security_group" "worker" {
+  name        = "votingapp-worker-${local.student}"
+  description = "Security group for the worker server"
+  vpc_id      = aws_vpc.main.id
+
+  tags = {
+    Name = "votingapp-worker-sg-${local.student}"
+  }
+}
+
+# Data Security Group
+
+resource "aws_security_group" "data" {
+  name        = "votingapp-data-${local.student}"
+  description = "Security group for the data server"
+  vpc_id      = aws_vpc.main.id
+
+  tags = {
+    Name = "votingapp-data-sg-${local.student}"
+  }
+}
+```
+
+| Security Group | Associated Instance |
+|----------------|---------------------|
+| Web SG         | web-server          |
+| Worker SG      | worker-server       |
+| Data SG        | data-server         |
+
+#### Web Security Group: Ingress Rules
+
+```hcl
+# SSH from administrator
+
+resource "aws_vpc_security_group_ingress_rule" "web_ssh" {
+  security_group_id = aws_security_group.web.id
+  description       = "SSH from administrator"
+  cidr_ipv4         = var.admin_cidr
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+}
+
+# HTTP access to Vote
+
+resource "aws_vpc_security_group_ingress_rule" "web_vote" {
+  security_group_id = aws_security_group.web.id
+  description       = "Public access to Vote"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+}
+
+# HTTP access to Result
+
+resource "aws_vpc_security_group_ingress_rule" "web_result" {
+  security_group_id = aws_security_group.web.id
+  description       = "Public access to Result"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 8080
+  to_port           = 8080
+}
+```
+
+| Parameter         | Purpose                       |
+|-------------------|-------------------------------|
+| security_group_id | Security Group to modify      |
+| description       | Description of the rule       |
+| cidr_ipv4         | Allowed source IPv4 range     |
+| ip_protocol       | Network protocol              |
+| from_port         | Start of the port range       |
+| to_port           | End of the port range         |
+
+#### Worker Security Group: Ingress Rules
+
+```hcl
+# SSH from Web Server
+
+resource "aws_vpc_security_group_ingress_rule" "worker_ssh" {
+  security_group_id            = aws_security_group.worker.id
+  description                  = "SSH from web server"
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+}
+```
+
+#### Data Security Group: Ingress Rules
+
+```hcl
+# SSH from Web Server
+
+resource "aws_vpc_security_group_ingress_rule" "data_ssh" {
+  security_group_id            = aws_security_group.data.id
+  description                  = "SSH from web server"
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+}
+
+# Redis from Web Server
+
+resource "aws_vpc_security_group_ingress_rule" "data_redis_web" {
+  security_group_id            = aws_security_group.data.id
+  description                  = "Redis from web server"
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = 6379
+  to_port                      = 6379
+}
+
+# Redis from Worker Server
+
+resource "aws_vpc_security_group_ingress_rule" "data_redis_worker" {
+  security_group_id            = aws_security_group.data.id
+  description                  = "Redis from worker server"
+  referenced_security_group_id = aws_security_group.worker.id
+  ip_protocol                  = "tcp"
+  from_port                    = 6379
+  to_port                      = 6379
+}
+
+# PostgreSQL from Web Server
+
+resource "aws_vpc_security_group_ingress_rule" "data_postgres_web" {
+  security_group_id            = aws_security_group.data.id
+  description                  = "PostgreSQL from web server"
+  referenced_security_group_id = aws_security_group.web.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
+# PostgreSQL from Worker Server
+
+resource "aws_vpc_security_group_ingress_rule" "data_postgres_worker" {
+  security_group_id            = aws_security_group.data.id
+  description                  = "PostgreSQL from worker server"
+  referenced_security_group_id = aws_security_group.worker.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+```
+
+| Application | Destination | Port | Operation          |
+|-------------|-------------|------|--------------------|
+| Vote        | Redis       | 6379 | Push votes         |
+| Worker      | Redis       | 6379 | Consume votes      |
+| Worker      | PostgreSQL  | 5432 | Store votes        |
+| Result      | PostgreSQL  | 5432 | Read voting totals |
+
+#### Egress Rules
+
+```hcl
+# Web outbound traffic
+
+resource "aws_vpc_security_group_egress_rule" "web_all" {
+  security_group_id = aws_security_group.web.id
+  description       = "Allow all outbound IPv4 traffic"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+# Worker outbound traffic
+
+resource "aws_vpc_security_group_egress_rule" "worker_all" {
+  security_group_id = aws_security_group.worker.id
+  description       = "Allow all outbound IPv4 traffic"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+# Data outbound traffic
+
+resource "aws_vpc_security_group_egress_rule" "data_all" {
+  security_group_id = aws_security_group.data.id
+  description       = "Allow all outbound IPv4 traffic"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+```
+
+Security Groups are Stateful
+
+### 2.8: EC2 Instances & IMDSv2
+
+#### EC2 Configuration
+
+| Parameter       | Web Server   | Worker Server | Data Server |
+|-----------------|--------------|---------------|-------------|
+| Instance Type   | t3.small     | t3.medium     | t3.micro    |
+| vCPU            | 2            | 2             | 2           |
+| RAM             | 2 GiB        | 4 GiB         | 1 GiB       |
+| OS              | Ubuntu 24.04 | Ubuntu 24.04  | Ubuntu 24.04|
+| Architecture    | x86_64       | x86_64        | x86_64      |
+| Root Volume     | 20 GiB       | 20 GiB        | 20 GiB      |
+| Volume Type     | gp3          | gp3           | gp3         |
+| EBS Encryption  | Enabled      | Enabled       | Enabled     |
+| Public IP       | Yes          | No            | No          |
+| IMDSv2          | Required     | Required      | Required    |
+| SSH Key         | Shared       | Shared        | Shared      |
+
+#### AMI Data Source
+
+Update `terraform/servers.tf` with
+
+```hcl
+# Ubuntu Server 24.04 LTS AMI
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"]
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "state"
+    values = ["available"]
+  }
+}
+```
+
+- 099720109477 = AWS Account ID of Canonical
+- `noble` = Ubuntu 24.04 LTS
+
+#### Web Server
+
+```hcl
+# Web Server
+
+resource "aws_instance" "web" {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.web_instance_type
+
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.web.id]
+  associate_public_ip_address = true
+
+  key_name = aws_key_pair.ssh.key_name
+
+  root_block_device {
+    volume_size           = var.root_volume_size
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  volume_tags = {
+    Name = "votingapp-web-root-${local.student}"
+  }
+
+  tags = {
+    Name = "web-server"
+  }
+}
+```
+
+| Parameter                   | Purpose                     |
+|-----------------------------|-----------------------------|
+| ami                         | Operating system image      |
+| instance_type               | EC2 hardware configuration  |
+| subnet_id                   | Target subnet               |
+| vpc_security_group_ids      | Associated security groups  |
+| associate_public_ip_address | Assign a public IPv4 address|
+| key_name                    | SSH key pair                |
+| root_block_device           | Root EBS configuration      |
+| metadata_options            | IMDS configuration          |
+| volume_tags                 | EBS volume tags             |
+
+#### Worker Server
+
+```hcl
+# Worker Server
+
+resource "aws_instance" "worker" {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.worker_instance_type
+
+  subnet_id                   = aws_subnet.worker.id
+  vpc_security_group_ids      = [aws_security_group.worker.id]
+  associate_public_ip_address = false
+
+  key_name = aws_key_pair.ssh.key_name
+
+  root_block_device {
+    volume_size           = var.root_volume_size
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  volume_tags = {
+    Name = "votingapp-worker-root-${local.student}"
+  }
+
+  tags = {
+    Name = "worker-server"
+  }
+}
+```
+
+#### Data Server
+
+```hcl
+# Data Server
+
+resource "aws_instance" "data" {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.data_instance_type
+
+  subnet_id                   = aws_subnet.data.id
+  vpc_security_group_ids      = [aws_security_group.data.id]
+  associate_public_ip_address = false
+
+  key_name = aws_key_pair.ssh.key_name
+
+  root_block_device {
+    volume_size           = var.root_volume_size
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  volume_tags = {
+    Name = "votingapp-data-root-${local.student}"
+  }
+
+  tags = {
+    Name = "data-server"
+  }
+}
+```
+#### IMDSv2
+
+IMDSv2:
+- IMDSv2 = Instance Metadata Service Version 2
+- AWS Service gets information about itself
+- Via Link-Local IP Address: 169.254.169.254
+
+```                              
+                 ---PUT Request--->      
+EC2              <--Session Token--     IMDS
+Applocation      ---GET + Token--->     169.254.169.254
+                 <----Metadata-----
+```
 
 
