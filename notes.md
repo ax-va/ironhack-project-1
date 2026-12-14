@@ -255,7 +255,7 @@ aws s3api get-bucket-encryption \
 
 Update `terraform/providers.tf` with
 
-```tf
+```hcl
 backend "s3" {
     encrypt      = true
     use_lockfile = true
@@ -331,7 +331,7 @@ commands will detect it and remind you to do so if necessary.
 
 Update `terraform/variables.tf` with
 
-```tf
+```hcl
 variable "region" {
   description = "AWS region for project infrastructure"
   type        = string
@@ -431,7 +431,7 @@ EOF
 
 Update `terraform/keypair.tf` with
 
-```tf
+```hcl
 resource "tls_private_key" "ssh" {
   algorithm = "ED25519"
 }
@@ -474,7 +474,7 @@ Local Sensitive File
 
 Update `terraform/network.tf` with
 
-```tf
+```hcl
 # Availability Zone
 
 data "aws_availability_zones" "available" {
@@ -530,5 +530,132 @@ resource "aws_subnet" "data" {
   tags = {
     Name = "votingapp-data-${local.student}"
   }
+}
+```
+
+## Phase 6: Internet Gateway, NAT Gateway & Route Tables
+
+### Internet Gateway
+
+Add to `terraform/network.tf`
+
+```hcl
+# Internet Gateway (IGW)
+
+resource "aws_internet_gateway" "main" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "votingapp-igw-${local.student}"
+  }
+}
+```
+
+### Elastic IP (EIP)
+
+```htc
+# Elastic IP for NAT Gateway
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+
+  tags = {
+    Name = "votingapp-nat-eip-${local.student}"
+  }
+}
+```
+
+### NAT Gateway
+
+```htc
+# NAT Gateway
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public.id
+
+  depends_on = [aws_internet_gateway.main]
+
+  tags = {
+    Name = "votingapp-nat-${local.student}"
+  }
+}
+```
+
+### Public Route Table (with Inline Route Block)
+
+- Route Table: Where are the rules stored?
+- Route: Where should the traffic go?
+
+```htc
+# Public Route Table (with Inline Route Block)
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.main.id
+  }
+
+  tags = {
+    Name = "votingapp-public-rt-${local.student}"
+  }
+}
+```
+
+| Destination  | Target           | Created by |
+|--------------|------------------|------------|
+| 10.40.0.0/16 | local            | AWS        |
+| 0.0.0.0/0    | Internet Gateway | Terraform  |
+
+### Route Table Association
+
+- Route Table Association: Who uses these rules?
+
+```htc
+resource "aws_route_table_association" "public" {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+```
+
+| Destination  | Target           |
+|--------------|------------------|
+| 10.40.0.0/16 | local            |
+| 0.0.0.0/0    | Internet Gateway |
+
+### Private Route Table
+
+```htc
+# Private Route Table
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
+
+  tags = {
+    Name = "votingapp-private-rt-${local.student}"
+  }
+}
+```
+
+### Route Table Associations
+
+```htc
+# Route Table Associations
+
+resource "aws_route_table_association" "worker" {
+  subnet_id      = aws_subnet.worker.id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_route_table_association" "data" {
+  subnet_id      = aws_subnet.data.id
+  route_table_id = aws_route_table.private.id
 }
 ```
