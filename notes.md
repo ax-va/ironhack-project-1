@@ -238,7 +238,7 @@ aws s3api get-bucket-encryption \
 
 #### Terraform Backend Configuration
 
-Udate `terraform/providers.tf`
+Update `terraform/providers.tf` with
 
 ```tf
 backend "s3" {
@@ -296,3 +296,107 @@ If you ever set or change modules or backend configuration for Terraform,
 rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.
 ```
+
+### Phase 3: Terraform Variables & Providers
+
+#### Input Variables
+
+| Variable             | Type   | Default Value  |
+|----------------------|--------|----------------|
+| region               | string | us-east-1      |
+| vpc_cidr             | string | 10.40.0.0/16   |
+| public_subnet_cidr   | string | 10.40.1.0/24   |
+| worker_subnet_cidr   | string | 10.40.11.0/24  |
+| data_subnet_cidr     | string | 10.40.21.0/24  |
+| web_instance_type    | string | t3.small       |
+| worker_instance_type | string | t3.medium      |
+| data_instance_type   | string | t3.micro       |
+| root_volume_size     | number | 20             |
+| admin_cidr           | string | No default     |
+
+Update `terraform/variables.tf` with
+
+```tf
+variable "region" {
+  description = "AWS region for project infrastructure"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block for the project VPC"
+  type        = string
+  default     = "10.40.0.0/16"
+}
+
+variable "public_subnet_cidr" {
+  description = "CIDR block for the public web subnet"
+  type        = string
+  default     = "10.40.1.0/24"
+}
+
+variable "worker_subnet_cidr" {
+  description = "CIDR block for the private worker subnet"
+  type        = string
+  default     = "10.40.11.0/24"
+}
+
+variable "data_subnet_cidr" {
+  description = "CIDR block for the private data subnet"
+  type        = string
+  default     = "10.40.21.0/24"
+}
+
+variable "web_instance_type" {
+  description = "EC2 instance type for the web server"
+  type        = string
+  default     = "t3.small"
+}
+
+variable "worker_instance_type" {
+  description = "EC2 instance type for the worker server"
+  type        = string
+  default     = "t3.medium"
+}
+
+variable "data_instance_type" {
+  description = "EC2 instance type for the data server"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "root_volume_size" {
+  description = "Root EBS volume size in GiB"
+  type        = number
+  default     = 20
+}
+
+variable "admin_cidr" {
+  description = "Administrator public IPv4 CIDR for SSH access"
+  type        = string
+
+  validation {
+    condition = (
+      can(cidrnetmask(var.admin_cidr)) &&
+      endswith(var.admin_cidr, "/32")
+    )
+    error_message = "Admin CIDR must be a valid IPv4 CIDR with a /32 prefix."
+  }
+}
+```
+
+Create `terraform/terraform.tfvars` with my IP address
+
+```console
+$ cat > terraform/terraform.tfvars <<EOF
+admin_cidr = "$(curl -fsS https://checkip.amazonaws.com)/32"
+EOF
+```
+
+| File               | Purpose                         |
+|--------------------|---------------------------------|
+| providers.tf       | Provider and backend settings   |
+| backend.tfbackend  | S3 backend connection settings  |
+| variables.tf       | Input variable declarations     |
+| terraform.tfvars   | Input variable values           |
+
