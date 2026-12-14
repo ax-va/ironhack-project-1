@@ -1127,4 +1127,1298 @@ output "result_url" {
 }
 ```
 
+### 2.10: Validate, Plan & Apply
 
+```console
+$ terraform -chdir=terraform fmt
+```
+
+```console
+$ terraform -chdir=terraform validate
+Success! The configuration is valid.
+```
+
+```console
+$ terraform -chdir=terraform plan -out=tfplan
+data.external.me: Reading...
+data.external.me: Read complete after 1s [id=-]
+data.aws_availability_zones.available: Reading...
+data.aws_ami.ubuntu: Reading...
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+data.aws_ami.ubuntu: Read complete after 1s [id=ami-0a084a1652a5603a3]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the
+following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_eip.nat will be created
+  + resource "aws_eip" "nat" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + region               = "us-east-1"
+      + tags                 = {
+          + "Name" = "votingapp-nat-eip-dev-delorian"
+        }
+      + tags_all             = {
+          + "Name"    = "votingapp-nat-eip-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_instance.data will be created
+  + resource "aws_instance" "data" {
+      + ami                                  = "ami-0a084a1652a5603a3"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = false
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.micro"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "votingapp-dev-delorian"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "data-server"
+        }
+      + tags_all                             = {
+          + "Name"    = "data-server"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + volume_tags                          = {
+          + "Name" = "votingapp-data-root-dev-delorian"
+        }
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 1
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 20
+          + volume_type           = "gp3"
+        }
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # aws_instance.web will be created
+  + resource "aws_instance" "web" {
+      + ami                                  = "ami-0a084a1652a5603a3"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = true
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.small"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "votingapp-dev-delorian"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "web-server"
+        }
+      + tags_all                             = {
+          + "Name"    = "web-server"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + volume_tags                          = {
+          + "Name" = "votingapp-web-root-dev-delorian"
+        }
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 1
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 20
+          + volume_type           = "gp3"
+        }
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # aws_instance.worker will be created
+  + resource "aws_instance" "worker" {
+      + ami                                  = "ami-0a084a1652a5603a3"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = false
+      + availability_zone                    = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = (known after apply)
+      + enable_primary_ipv6                  = (known after apply)
+      + force_destroy                        = false
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = (known after apply)
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.medium"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = "votingapp-dev-delorian"
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_group_id                   = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + region                               = "us-east-1"
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "worker-server"
+        }
+      + tags_all                             = {
+          + "Name"    = "worker-server"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + tenancy                              = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = false
+      + volume_tags                          = {
+          + "Name" = "votingapp-worker-root-dev-delorian"
+        }
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 1
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + primary_network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 20
+          + volume_type           = "gp3"
+        }
+
+      + secondary_network_interface (known after apply)
+    }
+
+  # aws_internet_gateway.main will be created
+  + resource "aws_internet_gateway" "main" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + region   = "us-east-1"
+      + tags     = {
+          + "Name" = "votingapp-igw-dev-delorian"
+        }
+      + tags_all = {
+          + "Name"    = "votingapp-igw-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_key_pair.ssh will be created
+  + resource "aws_key_pair" "ssh" {
+      + arn             = (known after apply)
+      + fingerprint     = (known after apply)
+      + id              = (known after apply)
+      + key_name        = "votingapp-dev-delorian"
+      + key_name_prefix = (known after apply)
+      + key_pair_id     = (known after apply)
+      + key_type        = (known after apply)
+      + public_key      = (known after apply)
+      + region          = "us-east-1"
+      + tags_all        = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_nat_gateway.main will be created
+  + resource "aws_nat_gateway" "main" {
+      + allocation_id                      = (known after apply)
+      + association_id                     = (known after apply)
+      + auto_provision_zones               = (known after apply)
+      + auto_scaling_ips                   = (known after apply)
+      + availability_mode                  = (known after apply)
+      + connectivity_type                  = "public"
+      + id                                 = (known after apply)
+      + network_interface_id               = (known after apply)
+      + private_ip                         = (known after apply)
+      + public_ip                          = (known after apply)
+      + region                             = "us-east-1"
+      + regional_nat_gateway_address       = (known after apply)
+      + regional_nat_gateway_auto_mode     = (known after apply)
+      + route_table_id                     = (known after apply)
+      + secondary_allocation_ids           = (known after apply)
+      + secondary_private_ip_address_count = (known after apply)
+      + secondary_private_ip_addresses     = (known after apply)
+      + subnet_id                          = (known after apply)
+      + tags                               = {
+          + "Name" = "votingapp-nat-dev-delorian"
+        }
+      + tags_all                           = {
+          + "Name"    = "votingapp-nat-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                             = (known after apply)
+    }
+
+  # aws_route_table.private will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "us-east-1"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + nat_gateway_id             = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "votingapp-private-rt-dev-delorian"
+        }
+      + tags_all         = {
+          + "Name"    = "votingapp-private-rt-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + region           = "us-east-1"
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (12 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "votingapp-public-rt-dev-delorian"
+        }
+      + tags_all         = {
+          + "Name"    = "votingapp-public-rt-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.data will be created
+  + resource "aws_route_table_association" "data" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.public will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.worker will be created
+  + resource "aws_route_table_association" "worker" {
+      + id             = (known after apply)
+      + region         = "us-east-1"
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_security_group.data will be created
+  + resource "aws_security_group" "data" {
+      + arn                    = (known after apply)
+      + description            = "Security group for the data server"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "votingapp-data-dev-delorian"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "votingapp-data-sg-dev-delorian"
+        }
+      + tags_all               = {
+          + "Name"    = "votingapp-data-sg-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_security_group.web will be created
+  + resource "aws_security_group" "web" {
+      + arn                    = (known after apply)
+      + description            = "Security group for the web server"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "votingapp-web-dev-delorian"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "votingapp-web-sg-dev-delorian"
+        }
+      + tags_all               = {
+          + "Name"    = "votingapp-web-sg-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_security_group.worker will be created
+  + resource "aws_security_group" "worker" {
+      + arn                    = (known after apply)
+      + description            = "Security group for the worker server"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "votingapp-worker-dev-delorian"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + region                 = "us-east-1"
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "votingapp-worker-sg-dev-delorian"
+        }
+      + tags_all               = {
+          + "Name"    = "votingapp-worker-sg-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_subnet.data will be created
+  + resource "aws_subnet" "data" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.40.21.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "votingapp-data-dev-delorian"
+        }
+      + tags_all                                       = {
+          + "Name"    = "votingapp-data-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.public will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.40.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = true
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "votingapp-public-dev-delorian"
+        }
+      + tags_all                                       = {
+          + "Name"    = "votingapp-public-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.worker will be created
+  + resource "aws_subnet" "worker" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.40.11.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block                                = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + network_firewall_connectivity_type             = (known after apply)
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + region                                         = "us-east-1"
+      + tags                                           = {
+          + "Name" = "votingapp-worker-dev-delorian"
+        }
+      + tags_all                                       = {
+          + "Name"    = "votingapp-worker-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_vpc.main will be created
+  + resource "aws_vpc" "main" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.40.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + network_firewall_association         = (known after apply)
+      + owner_id                             = (known after apply)
+      + region                               = "us-east-1"
+      + tags                                 = {
+          + "Name" = "votingapp-vpc-dev-delorian"
+        }
+      + tags_all                             = {
+          + "Name"    = "votingapp-vpc-dev-delorian"
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.data_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "data_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Allow all outbound IPv4 traffic"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.web_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "web_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Allow all outbound IPv4 traffic"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.worker_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "worker_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Allow all outbound IPv4 traffic"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.data_postgres_web will be created
+  + resource "aws_vpc_security_group_ingress_rule" "data_postgres_web" {
+      + arn                          = (known after apply)
+      + description                  = "PostgreSQL from web server"
+      + from_port                    = 5432
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 5432
+    }
+
+  # aws_vpc_security_group_ingress_rule.data_postgres_worker will be created
+  + resource "aws_vpc_security_group_ingress_rule" "data_postgres_worker" {
+      + arn                          = (known after apply)
+      + description                  = "PostgreSQL from worker server"
+      + from_port                    = 5432
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 5432
+    }
+
+  # aws_vpc_security_group_ingress_rule.data_redis_web will be created
+  + resource "aws_vpc_security_group_ingress_rule" "data_redis_web" {
+      + arn                          = (known after apply)
+      + description                  = "Redis from web server"
+      + from_port                    = 6379
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 6379
+    }
+
+  # aws_vpc_security_group_ingress_rule.data_redis_worker will be created
+  + resource "aws_vpc_security_group_ingress_rule" "data_redis_worker" {
+      + arn                          = (known after apply)
+      + description                  = "Redis from worker server"
+      + from_port                    = 6379
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 6379
+    }
+
+  # aws_vpc_security_group_ingress_rule.data_ssh will be created
+  + resource "aws_vpc_security_group_ingress_rule" "data_ssh" {
+      + arn                          = (known after apply)
+      + description                  = "SSH from web server"
+      + from_port                    = 22
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 22
+    }
+
+  # aws_vpc_security_group_ingress_rule.web_result will be created
+  + resource "aws_vpc_security_group_ingress_rule" "web_result" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Public access to Result"
+      + from_port              = 8080
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                = 8080
+    }
+
+  # aws_vpc_security_group_ingress_rule.web_ssh will be created
+  + resource "aws_vpc_security_group_ingress_rule" "web_ssh" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "176.2.15.31/32"
+      + description            = "SSH from administrator"
+      + from_port              = 22
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                = 22
+    }
+
+  # aws_vpc_security_group_ingress_rule.web_vote will be created
+  + resource "aws_vpc_security_group_ingress_rule" "web_vote" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "Public access to Vote"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + region                 = "us-east-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                = 80
+    }
+
+  # aws_vpc_security_group_ingress_rule.worker_ssh will be created
+  + resource "aws_vpc_security_group_ingress_rule" "worker_ssh" {
+      + arn                          = (known after apply)
+      + description                  = "SSH from web server"
+      + from_port                    = 22
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + region                       = "us-east-1"
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Project" = "votingapp"
+          + "student" = "dev-delorian"
+        }
+      + to_port                      = 22
+    }
+
+  # local_sensitive_file.ssh will be created
+  + resource "local_sensitive_file" "ssh" {
+      + content              = (sensitive value)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0700"
+      + file_permission      = "0600"
+      + filename             = "./../votingapp.pem"
+      + id                   = (known after apply)
+    }
+
+  # tls_private_key.ssh will be created
+  + resource "tls_private_key" "ssh" {
+      + algorithm                     = "ED25519"
+      + ecdsa_curve                   = "P224"
+      + id                            = (known after apply)
+      + private_key_openssh           = (sensitive value)
+      + private_key_pem               = (sensitive value)
+      + private_key_pem_pkcs8         = (sensitive value)
+      + public_key_fingerprint_md5    = (known after apply)
+      + public_key_fingerprint_sha256 = (known after apply)
+      + public_key_openssh            = (known after apply)
+      + public_key_pem                = (known after apply)
+      + rsa_bits                      = 2048
+    }
+
+Plan: 33 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + data_private_ip   = (known after apply)
+  + result_url        = (known after apply)
+  + vote_url          = (known after apply)
+  + web_private_ip    = (known after apply)
+  + web_public_ip     = (known after apply)
+  + worker_private_ip = (known after apply)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
+Releasing state lock. This may take a few moments...
+```
+
+```console
+$ terraform -chdir=terraform apply tfplan
+tls_private_key.ssh: Creating...
+tls_private_key.ssh: Creation complete after 1s [id=056f02b2ab5675c7912adb15dc28f0f4a91a13a8]
+local_sensitive_file.ssh: Creating...
+local_sensitive_file.ssh: Creation complete after 0s [id=0e5e33023b1a14dd2255460612bd5274b8577e12]
+aws_key_pair.ssh: Creating...
+aws_vpc.main: Creating...
+aws_eip.nat: Creating...
+aws_key_pair.ssh: Creation complete after 1s [id=votingapp-dev-delorian]
+aws_eip.nat: Creation complete after 3s [id=eipalloc-00682cce1e1817adf]
+aws_vpc.main: Creation complete after 4s [id=vpc-00d5adc1d73fe3ca1]
+aws_internet_gateway.main: Creating...
+aws_security_group.web: Creating...
+aws_subnet.data: Creating...
+aws_subnet.worker: Creating...
+aws_security_group.data: Creating...
+aws_subnet.public: Creating...
+aws_security_group.worker: Creating...
+aws_internet_gateway.main: Creation complete after 1s [id=igw-011187a99f4e04753]
+aws_route_table.public: Creating...
+aws_subnet.worker: Creation complete after 1s [id=subnet-0c030c47ab7ed97d9]
+aws_subnet.data: Creation complete after 1s [id=subnet-03c402b63e43ca5d1]
+aws_route_table.public: Creation complete after 2s [id=rtb-09a6f1989f2c5f066]
+aws_security_group.data: Creation complete after 3s [id=sg-0f770201a07e22b51]
+aws_instance.data: Creating...
+aws_security_group.web: Creation complete after 3s [id=sg-0925155e366e006ca]
+aws_vpc_security_group_ingress_rule.web_ssh: Creating...
+aws_vpc_security_group_egress_rule.data_all: Creating...
+aws_vpc_security_group_ingress_rule.data_postgres_web: Creating...
+aws_vpc_security_group_ingress_rule.web_result: Creating...
+aws_vpc_security_group_egress_rule.web_all: Creating...
+aws_vpc_security_group_ingress_rule.data_redis_web: Creating...
+aws_vpc_security_group_ingress_rule.web_vote: Creating...
+aws_security_group.worker: Creation complete after 3s [id=sg-0dc92e82a6a30c07d]
+aws_vpc_security_group_ingress_rule.data_ssh: Creating...
+aws_vpc_security_group_ingress_rule.web_ssh: Creation complete after 1s [id=sgr-0adf9a1dabff3924d]
+aws_vpc_security_group_ingress_rule.data_postgres_web: Creation complete after 1s [id=sgr-0e93f49cdd5d3d18d]
+aws_vpc_security_group_ingress_rule.data_redis_worker: Creating...
+aws_vpc_security_group_ingress_rule.data_postgres_worker: Creating...
+aws_vpc_security_group_ingress_rule.data_redis_web: Creation complete after 1s [id=sgr-0cbbcfcde7b2fccd0]
+aws_vpc_security_group_ingress_rule.web_vote: Creation complete after 1s [id=sgr-0f9bdf9cfc726c4e3]
+aws_vpc_security_group_egress_rule.worker_all: Creating...
+aws_instance.worker: Creating...
+aws_vpc_security_group_ingress_rule.web_result: Creation complete after 1s [id=sgr-06a2f6c65c7107e68]
+aws_vpc_security_group_ingress_rule.worker_ssh: Creating...
+aws_vpc_security_group_egress_rule.web_all: Creation complete after 1s [id=sgr-06d20a15ae1b75e16]
+aws_vpc_security_group_ingress_rule.data_ssh: Creation complete after 0s [id=sgr-0d23c8ee9520055af]
+aws_vpc_security_group_egress_rule.worker_all: Creation complete after 0s [id=sgr-049ed3c478d780cdd]
+aws_vpc_security_group_egress_rule.data_all: Creation complete after 1s [id=sgr-0a0e42d67eaada4fe]
+aws_vpc_security_group_ingress_rule.data_redis_worker: Creation complete after 0s [id=sgr-009e79abea847c12f]
+aws_vpc_security_group_ingress_rule.data_postgres_worker: Creation complete after 0s [id=sgr-0a725b3f9444d2cb3]
+aws_vpc_security_group_ingress_rule.worker_ssh: Creation complete after 1s [id=sgr-01f5ecfcc33489c24]
+aws_subnet.public: Still creating... [00m10s elapsed]
+aws_subnet.public: Creation complete after 12s [id=subnet-0f5de23cde16a829d]
+aws_route_table_association.public: Creating...
+aws_nat_gateway.main: Creating...
+aws_instance.web: Creating...
+aws_instance.data: Still creating... [00m10s elapsed]
+aws_route_table_association.public: Creation complete after 1s [id=rtbassoc-0d0423601018f4ab4]
+aws_instance.worker: Still creating... [00m10s elapsed]
+aws_instance.worker: Creation complete after 16s [id=i-0d5efec2a848a3e8d]
+aws_instance.data: Creation complete after 18s [id=i-03f5bc02cd1686ac2]
+aws_nat_gateway.main: Still creating... [00m10s elapsed]
+aws_instance.web: Still creating... [00m10s elapsed]
+aws_instance.web: Creation complete after 16s [id=i-0a7d95da78b55f236]
+aws_nat_gateway.main: Still creating... [00m20s elapsed]
+aws_nat_gateway.main: Still creating... [00m30s elapsed]
+aws_nat_gateway.main: Still creating... [00m40s elapsed]
+aws_nat_gateway.main: Still creating... [00m50s elapsed]
+aws_nat_gateway.main: Still creating... [01m00s elapsed]
+aws_nat_gateway.main: Still creating... [01m10s elapsed]
+aws_nat_gateway.main: Still creating... [01m20s elapsed]
+aws_nat_gateway.main: Still creating... [01m30s elapsed]
+aws_nat_gateway.main: Still creating... [01m40s elapsed]
+aws_nat_gateway.main: Still creating... [01m50s elapsed]
+aws_nat_gateway.main: Creation complete after 1m57s [id=nat-0120b4ee77074e9c2]
+aws_route_table.private: Creating...
+aws_route_table.private: Creation complete after 2s [id=rtb-0cb6ad1db82ad8248]
+aws_route_table_association.data: Creating...
+aws_route_table_association.worker: Creating...
+aws_route_table_association.data: Creation complete after 1s [id=rtbassoc-078f07bb958b10072]
+aws_route_table_association.worker: Creation complete after 1s [id=rtbassoc-0407ce1958cb70636]
+
+Apply complete! Resources: 33 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+data_private_ip = "10.40.21.28"
+result_url = "http://184.193.41.123:8080"
+vote_url = "http://184.193.41.123"
+web_private_ip = "10.40.1.75"
+web_public_ip = "184.193.41.123"
+worker_private_ip = "10.40.11.168"
+```
+
+| Server | Instance Type | Private IP   | Public IP      |
+|--------|---------------|--------------|----------------|
+| Web    | t3.small      | 10.40.1.75   | 184.193.41.123 |
+| Worker | t3.medium     | 10.40.11.168 | None           |
+| Data   | t3.micro      | 10.40.21.28  | None           |
+
+#### Infrastructure Verification
+
+```console
+$ aws ec2 describe-instances \
+  --region us-east-1 \
+  --filters \
+    "Name=tag:Project,Values=votingapp" \
+    "Name=tag:student,Values=$(.lab/handle.sh)" \
+    "Name=instance-state-name,Values=running" \
+  --query 'Reservations[].Instances[].{
+    Name:Tags[?Key==`Name`]|[0].Value,
+    Type:InstanceType,
+    State:State.Name,
+    PublicIP:PublicIpAddress,
+    PrivateIP:PrivateIpAddress,
+    HttpTokens:MetadataOptions.HttpTokens
+  }' \
+  --output table \
+  --no-cli-pager
+-------------------------------------------------------------------------------------------
+|                                    DescribeInstances                                    |
++------------+----------------+---------------+-----------------+-----------+-------------+
+| HttpTokens |     Name       |   PrivateIP   |    PublicIP     |   State   |    Type     |
++------------+----------------+---------------+-----------------+-----------+-------------+
+|  required  |  data-server   |  10.40.21.28  |  None           |  running  |  t3.micro   |
+|  required  |  web-server    |  10.40.1.75   |  184.193.41.123 |  running  |  t3.small   |
+|  required  |  worker-server |  10.40.11.168 |  None           |  running  |  t3.medium  |
++------------+----------------+---------------+-----------------+-----------+-------------+
+```
+
+## Phase 3: SSH Connectivity
+
+### 3.1: Generate SSH Configuration
+
+```console
+$ WEB_IP=$(terraform -chdir=terraform output -raw web_public_ip)
+WORKER_IP=$(terraform -chdir=terraform output -raw worker_private_ip)
+DATA_IP=$(terraform -chdir=terraform output -raw data_private_ip)
+PROJECT_DIR=$(pwd)
+```
+
+Create `ssh_config`:
+
+```console
+$ cat > ssh_config <<EOF
+Host votingapp-*
+    User ubuntu
+    IdentityFile ${PROJECT_DIR}/votingapp.pem
+    IdentitiesOnly yes
+    UserKnownHostsFile ${PROJECT_DIR}/.known_hosts
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+
+Host votingapp-web
+    HostName ${WEB_IP}
+
+Host votingapp-worker
+    HostName ${WORKER_IP}
+    ProxyJump votingapp-web
+
+Host votingapp-data
+    HostName ${DATA_IP}
+    ProxyJump votingapp-web
+EOF
+
+chmod 600 ssh_config
+```
+
+| Parameter             | Purpose                              |
+|-----------------------|--------------------------------------|
+| Host                  | SSH connection alias or pattern      |
+| HostName              | Actual destination IP address        |
+| User                  | Remote Linux user                    |
+| IdentityFile          | Path to the private SSH key          |
+| IdentitiesOnly        | Use explicitly configured identities |
+| UserKnownHostsFile    | Project-specific known hosts file    |
+| StrictHostKeyChecking | Host key verification policy         |
+| ProxyJump             | Intermediate SSH jump host           |
+| ServerAliveInterval   | Keepalive interval in seconds        |
+| ServerAliveCountMax   | Maximum unanswered keepalive messages|
+
+### 3.2: SSH Connection to Web Server
+
+```console
+$ ssh -F ssh_config votingapp-web
+Warning: Permanently added '184.193.41.123' (ED25519) to the list of known hosts.
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1021-aws x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Mon Dec 14 20:44:26 UTC 2026
+
+  System load:  0.0                Temperature:           -273.1 C
+  Usage of /:   10.6% of 18.33GB   Processes:             116
+  Memory usage: 13%                Users logged in:       0
+  Swap usage:   0%                 IPv4 address for ens5: 10.40.1.75
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+
+
+The programs included with the Ubuntu system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@ip-10-40-1-75:~$ hostname
+ip-10-40-1-75
+ubuntu@ip-10-40-1-75:~$ exit
+logout
+Connection to 184.193.41.123 closed.
+```
+
+### 3.3: SSH ProxyJump to Worker and Data Servers
+
+#### Worker Server
+
+```console
+$ ssh -F ssh_config votingapp-worker
+Warning: Permanently added '10.40.11.168' (ED25519) to the list of known hosts.
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1021-aws x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Mon Dec 14 20:47:34 UTC 2026
+
+  System load:  0.0                Temperature:           -273.1 C
+  Usage of /:   10.6% of 18.33GB   Processes:             115
+  Memory usage: 7%                 Users logged in:       0
+  Swap usage:   0%                 IPv4 address for ens5: 10.40.11.168
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+
+
+The programs included with the Ubuntu system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@ip-10-40-11-168:~$ hostname
+ip-10-40-11-168
+ubuntu@ip-10-40-11-168:~$ exit
+logout
+Connection to 10.40.11.168 closed.
+```
+
+#### Data Server
+
+```console
+$ ssh -F ssh_config votingapp-data
+Warning: Permanently added '10.40.21.28' (ED25519) to the list of known hosts.
+Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 7.0.0-1021-aws x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Mon Dec 14 20:51:00 UTC 2026
+
+  System load:  0.0                Temperature:           -273.1 C
+  Usage of /:   10.6% of 18.33GB   Processes:             116
+  Memory usage: 26%                Users logged in:       0
+  Swap usage:   0%                 IPv4 address for ens5: 10.40.21.28
+
+ * Ubuntu Pro delivers the most comprehensive open source security and
+   compliance features.
+
+   https://ubuntu.com/aws/pro
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+
+
+The programs included with the Ubuntu system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@ip-10-40-21-28:~$ hostname
+ip-10-40-21-28
+ubuntu@ip-10-40-21-28:~$ exit
+logout
+Connection to 10.40.21.28 closed.
+```
+
+### 3.4: Network Verification
+
+#### Public IP of NAT Gateway
+
+```console
+$ aws ec2 describe-nat-gateways \
+  --region us-east-1 \
+  --nat-gateway-ids nat-0120b4ee77074e9c2 \
+  --query 'NatGateways[0].NatGatewayAddresses[].PublicIp' \
+  --output text \
+  --no-cli-pager
+54.152.90.130
+```
+
+#### Internet Access on Worker Server
+
+```console
+$ ssh -F ssh_config votingapp-worker \
+  'curl -fsS --max-time 10 https://checkip.amazonaws.com'
+54.152.90.130
+```
+
+#### Internet Access on Data Server
+
+```console
+$ ssh -F ssh_config votingapp-data \
+  'curl -fsS --max-time 10 https://checkip.amazonaws.com'
+54.152.90.130
+```
