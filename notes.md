@@ -1,6 +1,6 @@
 ### Phase 0
 
-#### "chore: prepare project development environment"
+#### Project development environment
 
 ```console
 $ aws sts get-caller-identity
@@ -46,4 +46,253 @@ tfplan
 
 # Terraform crash logs
 crash.*.log
+```
+
+### Phase 1
+
+#### Network Parameters
+
+| Resource            | Value           |
+| ------------------- | --------------- |
+| Region              | `us-east-1`     |
+| VPC CIDR            | `10.40.0.0/16`  |
+| Public Subnet       | `10.40.1.0/24`  |
+| Worker Subnet       | `10.40.11.0/24` |
+| Data Subnet         | `10.40.21.0/24` |
+| Availability Zones  | 1               |
+| Internet Gateway    | 1               |
+| NAT Gateway         | 1               |
+| Elastic IP          | 1               |
+| Custom Route Tables | 2               |
+| Security Groups     | 3               |
+
+#### EC2 Instance Types
+
+| Parameter     | Web        | Worker      | Data       |
+| ------------- | ---------- | ----------- | ---------- |
+| Instance Type | `t3.small` | `t3.medium` | `t3.micro` |
+| vCPU          | 2          | 2           | 2          |
+| RAM           | 2 GiB      | 4 GiB       | 1 GiB      |
+| Root EBS      | 20 GiB     | 20 GiB      | 20 GiB     |
+| Volume Type   | gp3        | gp3         | gp3        |
+| Public IP     | Yes        | No          | No         |
+| IMDSv2        | Required   | Required    | Required   |
+
+#### Security Group Inbound Rules
+
+| Destination | TCP Port | Service       | Source           |
+| ----------- | -------- | ------------- | ---------------- |
+| Web         | 22       | SSH           | `176.2.15.31/32` |
+| Web         | 80       | HTTP (Vote)   | `0.0.0.0/0`      |
+| Web         | 8080     | HTTP (Result) | `0.0.0.0/0`      |
+| Worker      | 22       | SSH           | Web SG           |
+| Data        | 22       | SSH           | Web SG           |
+| Data        | 6379     | Redis         | Web SG           |
+| Data        | 6379     | Redis         | Worker SG        |
+| Data        | 5432     | PostgreSQL    | Web SG           |
+| Data        | 5432     | PostgreSQL    | Worker SG        |
+
+#### Public Route Table
+
+| Destination    | Target           |
+| -------------- | ---------------- |
+| `10.40.0.0/16` | local            |
+| `0.0.0.0/0`    | Internet Gateway |
+
+#### Private Route Table
+
+| Destination    | Target      |
+| -------------- | ----------- |
+| `10.40.0.0/16` | local       |
+| `0.0.0.0/0`    | NAT Gateway |
+
+### Phase 2: Terraform Infrastucture
+
+#### Terraform State
+
+```console
+$ STUDENT=$(.lab/handle.sh)
+$ ACCOUNT_ID=$(aws sts get-caller-identity \
+    --query Account \
+    --output text)
+$ BUCKET_NAME="votingapp-tfstate-${STUDENT}-${ACCOUNT_ID}"
+$ echo $BUCKET_NAME
+votingapp-tfstate-dev-delorian-686699774218
+```
+
+| Parameter           | Value                                       |
+| ------------------- | ------------------------------------------- |
+| Backend Type        | S3                                          |
+| Bucket Name         | votingapp-tfstate-dev-delorian-686699774218 |
+| Region              | us-east-1                                   |
+| State Key           | terraform.tfstate                           |
+| Versioning          | Enabled                                     |
+| Encryption          | SSE-S3 (AES256)                             |
+| Block Public Access | Enabled                                     |
+| State Locking       | use_lockfile = true                         |
+
+Create S3 bucket:
+
+```console
+$ aws s3api create-bucket \
+    --bucket "$BUCKET_NAME" \
+    --region us-east-1
+{
+    "Location": "/votingapp-tfstate-dev-delorian-686699774218",
+    "BucketArn": "arn:aws:s3:::votingapp-tfstate-dev-delorian-686699774218"
+}
+```
+
+Block public access:
+
+```console
+$ aws s3api put-public-access-block \
+    --bucket "$BUCKET_NAME" \
+    --public-access-block-configuration \
+    "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true"
+```
+
+Access Control List (ACL) and Bucket Policy:
+
+| Parameter             | Description                                      |
+|-----------------------|--------------------------------------------------|
+| BlockPublicAcls       | Blocks new public ACLs                           |
+| IgnorePublicAcls      | Ignores public permissions in existing ACLs      |
+| BlockPublicPolicy     | Blocks new public bucket policies                |
+| RestrictPublicBuckets | Restricts access when a public policy exists     |
+
+Enable versioning:
+
+```console
+$ aws s3api put-bucket-versioning \
+    --bucket "$BUCKET_NAME" \
+    --versioning-configuration Status=Enabled
+```
+
+Enable encryption:
+
+```console
+$ aws s3api put-bucket-encryption \
+    --bucket "$BUCKET_NAME" \
+    --server-side-encryption-configuration \
+    '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+```
+
+Add tags:
+
+```console
+$ aws s3api put-bucket-tagging \
+    --bucket "$BUCKET_NAME" \
+    --tagging "TagSet=[{Key=Project,Value=votingapp},{Key=student,Value=${STUDENT}}]"
+```
+
+Check:
+
+```console
+$ aws s3api get-public-access-block \
+    --bucket "$BUCKET_NAME"
+
+aws s3api get-bucket-versioning \
+    --bucket "$BUCKET_NAME"
+
+aws s3api get-bucket-encryption \
+    --bucket "$BUCKET_NAME"
+{
+    "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+    }
+}
+{
+    "Status": "Enabled"
+}
+{
+    "ServerSideEncryptionConfiguration": {
+        "Rules": [
+            {
+                "ApplyServerSideEncryptionByDefault": {
+                    "SSEAlgorithm": "AES256"
+                },
+                "BucketKeyEnabled": false,
+                "BlockedEncryptionTypes": {
+                    "EncryptionType": [
+                        "SSE-C"
+                    ]
+                }
+            }
+        ]
+    }
+}
+```
+
+| Parameter             | Expected | Actual  | Status |
+|-----------------------|----------|---------|--------|
+| BlockPublicAcls       | true     | true    | PASS   |
+| IgnorePublicAcls      | true     | true    | PASS   |
+| BlockPublicPolicy     | true     | true    | PASS   |
+| RestrictPublicBuckets | true     | true    | PASS   |
+| Versioning            | Enabled  | Enabled | PASS   |
+| Encryption            | AES256   | AES256  | PASS   |
+
+#### Terraform Backend Configuration
+
+Udate `terraform/providers.tf`
+
+```tf
+backend "s3" {
+    encrypt      = true
+    use_lockfile = true
+}
+```
+
+Partial Backend Configuration
+
+```console
+$ cat > terraform/backend.tfbackend <<EOF
+bucket = "${BUCKET_NAME}"
+key    = "terraform.tfstate"
+region = "us-east-1"
+EOF
+```
+
+Terraform Init
+
+```console
+$ terraform -chdir=terraform init \
+    -backend-config=backend.tfbackend
+Initializing the backend...
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Finding hashicorp/local versions matching "~> 2.5"...
+- Finding hashicorp/external versions matching "~> 2.3"...
+- Finding hashicorp/aws versions matching "~> 6.0"...
+- Finding hashicorp/tls versions matching "~> 4.0"...
+- Installing hashicorp/local v2.9.1...
+- Installed hashicorp/local v2.9.1 (signed by HashiCorp)
+- Installing hashicorp/external v2.4.2...
+- Installed hashicorp/external v2.4.2 (signed by HashiCorp)
+- Installing hashicorp/aws v6.75.0...
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+- Installing hashicorp/tls v4.4.2...
+- Installed hashicorp/tls v4.4.2 (signed by HashiCorp)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
 ```
