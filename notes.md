@@ -1067,4 +1067,14 @@ Applocation      ---GET + Token--->     169.254.169.254
                  <----Metadata-----
 ```
 
+We use the following block for each EC2 instance
+
+```hcl
+metadata_options {
+  http_endpoint               = "enabled"
+  http_tokens                 = "required"
+  http_put_response_hop_limit = 1
+}
+```
+
 
