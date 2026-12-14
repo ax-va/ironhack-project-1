@@ -123,7 +123,7 @@ Commit Types
 
 ## Phase 2: Terraform Infrastucture
 
-### Terraform State
+### 2.1: Terraform State
 
 ```console
 $ STUDENT=$(.lab/handle.sh)
@@ -251,7 +251,7 @@ aws s3api get-bucket-encryption \
 | Versioning            | Enabled  | Enabled | PASS   |
 | Encryption            | AES256   | AES256  | PASS   |
 
-### Terraform Backend Configuration
+### 2.2: Terraform Backend Configuration
 
 Update `terraform/providers.tf` with
 
@@ -312,9 +312,9 @@ rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.
 ```
 
-## Phase 3: Terraform Variables & Providers
+### 2.3: Terraform Variables & Providers
 
-### Input Variables
+#### Input Variables
 
 | Variable             | Type   | Default Value  |
 |----------------------|--------|----------------|
@@ -415,9 +415,9 @@ EOF
 | variables.tf       | Input variable declarations     |
 | terraform.tfvars   | Input variable values           |
 
-## Phase 4: Terraform SSH Key Pair
+### 2.4: Terraform SSH Key Pair
 
-### Architecture & Parameters
+#### Architecture & Parameters
 
 | Parameter          | Value                     |
 |--------------------|---------------------------|
@@ -469,7 +469,7 @@ Local Sensitive File
 | ssh                | Local resource name      |
 | public_key_openssh | Computed attribute       |
 
-## Phase 5: VPC & Subnets
+## 2.5: VPC & Subnets
 
 | Resource       | CIDR Block    | Auto-assign Public IPv4 |
 |----------------|---------------|-------------------------|
@@ -539,9 +539,9 @@ resource "aws_subnet" "data" {
 }
 ```
 
-## Phase 6: Internet Gateway, NAT Gateway & Route Tables
+### 2.6: Internet Gateway, NAT Gateway & Route Tables
 
-### Internet Gateway
+#### Internet Gateway
 
 Add to `terraform/network.tf`
 
@@ -557,7 +557,7 @@ resource "aws_internet_gateway" "main" {
 }
 ```
 
-### Elastic IP (EIP)
+#### Elastic IP (EIP)
 
 ```htc
 # Elastic IP for NAT Gateway
@@ -571,7 +571,7 @@ resource "aws_eip" "nat" {
 }
 ```
 
-### NAT Gateway
+#### NAT Gateway
 
 ```htc
 # NAT Gateway
@@ -588,7 +588,7 @@ resource "aws_nat_gateway" "main" {
 }
 ```
 
-### Public Route Table (with Inline Route Block)
+#### Public Route Table (with Inline Route Block)
 
 - Route Table: Where are the rules stored?
 - Route: Where should the traffic go?
@@ -615,7 +615,7 @@ resource "aws_route_table" "public" {
 | 10.40.0.0/16 | local            | AWS        |
 | 0.0.0.0/0    | Internet Gateway | Terraform  |
 
-### Route Table Association
+#### Route Table Association
 
 - Route Table Association: Who uses these rules?
 
@@ -631,7 +631,7 @@ resource "aws_route_table_association" "public" {
 | 10.40.0.0/16 | local            |
 | 0.0.0.0/0    | Internet Gateway |
 
-### Private Route Table
+#### Private Route Table
 
 ```htc
 # Private Route Table
@@ -650,7 +650,7 @@ resource "aws_route_table" "private" {
 }
 ```
 
-### Route Table Associations
+#### Route Table Associations
 
 ```htc
 # Route Table Associations
@@ -665,3 +665,7 @@ resource "aws_route_table_association" "data" {
   route_table_id = aws_route_table.private.id
 }
 ```
+
+### 2.7: Security Groups
+
+
