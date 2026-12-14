@@ -93,6 +93,8 @@ Commit Types
 | Public IP     | Yes        | No          | No         |
 | IMDSv2        | Required   | Required    | Required   |
 
+gp3 = General Purpose SSD, Generation 3
+
 ### Security Group Inbound Rules
 
 | Destination | TCP Port | Service       | Source           |
