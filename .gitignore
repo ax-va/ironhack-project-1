@@ -22,8 +22,14 @@ venv/
 *.tfstate
 *.tfstate.*
 crash.log
+crash.*.log
 *.tfvars
 *.tfvars.json
+# Terraform saved execution plans
+*.tfplan
+tfplan
+# Local Terraform backend configuration
+*.tfbackend
 
 # Project 1: the SSH key Terraform writes, local secrets and the deployment's own known_hosts
 *.pem
@@ -33,3 +39,6 @@ crash.log
 # Project 1: keys, secrets and local files never go to git
 .env
 *.env
+
+# Generated SSH configuration
+/ssh_config
