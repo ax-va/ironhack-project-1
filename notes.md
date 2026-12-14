@@ -1,6 +1,6 @@
-### Phase 0
+## Phase 0
 
-#### Project development environment
+### Project development environment
 
 ```console
 $ aws sts get-caller-identity
@@ -63,9 +63,9 @@ Commit Types
 | ci       | Change CI/CD configuration                       |
 | build    | Change build system or dependencies              |
 
-### Phase 1
+## Phase 1
 
-#### Network Parameters
+### Network Parameters
 
 | Resource            | Value           |
 | ------------------- | --------------- |
@@ -81,7 +81,7 @@ Commit Types
 | Custom Route Tables | 2               |
 | Security Groups     | 3               |
 
-#### EC2 Instance Types
+### EC2 Instance Types
 
 | Parameter     | Web        | Worker      | Data       |
 | ------------- | ---------- | ----------- | ---------- |
@@ -93,7 +93,7 @@ Commit Types
 | Public IP     | Yes        | No          | No         |
 | IMDSv2        | Required   | Required    | Required   |
 
-#### Security Group Inbound Rules
+### Security Group Inbound Rules
 
 | Destination | TCP Port | Service       | Source           |
 | ----------- | -------- | ------------- | ---------------- |
@@ -107,23 +107,23 @@ Commit Types
 | Data        | 5432     | PostgreSQL    | Web SG           |
 | Data        | 5432     | PostgreSQL    | Worker SG        |
 
-#### Public Route Table
+### Public Route Table
 
 | Destination    | Target           |
 | -------------- | ---------------- |
 | `10.40.0.0/16` | local            |
 | `0.0.0.0/0`    | Internet Gateway |
 
-#### Private Route Table
+### Private Route Table
 
 | Destination    | Target      |
 | -------------- | ----------- |
 | `10.40.0.0/16` | local       |
 | `0.0.0.0/0`    | NAT Gateway |
 
-### Phase 2: Terraform Infrastucture
+## Phase 2: Terraform Infrastucture
 
-#### Terraform State
+### Terraform State
 
 ```console
 $ STUDENT=$(.lab/handle.sh)
@@ -251,7 +251,7 @@ aws s3api get-bucket-encryption \
 | Versioning            | Enabled  | Enabled | PASS   |
 | Encryption            | AES256   | AES256  | PASS   |
 
-#### Terraform Backend Configuration
+### Terraform Backend Configuration
 
 Update `terraform/providers.tf` with
 
@@ -312,9 +312,9 @@ rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.
 ```
 
-### Phase 3: Terraform Variables & Providers
+## Phase 3: Terraform Variables & Providers
 
-#### Input Variables
+### Input Variables
 
 | Variable             | Type   | Default Value  |
 |----------------------|--------|----------------|
@@ -415,9 +415,9 @@ EOF
 | variables.tf       | Input variable declarations     |
 | terraform.tfvars   | Input variable values           |
 
-### Phase 4: Terraform SSH Key Pair
+## Phase 4: Terraform SSH Key Pair
 
-#### Architecture & Parameters
+### Architecture & Parameters
 
 | Parameter          | Value                     |
 |--------------------|---------------------------|
@@ -462,3 +462,73 @@ Local Sensitive File
 | tls_private_key    | Resource type            |
 | ssh                | Local resource name      |
 | public_key_openssh | Computed attribute       |
+
+## Phase 5: VPC & Subnets
+
+| Resource       | CIDR Block    | Auto-assign Public IPv4 |
+|----------------|---------------|-------------------------|
+| VPC            | 10.40.0.0/16  | N/A                     |
+| Public Subnet  | 10.40.1.0/24  | Yes                     |
+| Worker Subnet  | 10.40.11.0/24 | No                      |
+| Data Subnet    | 10.40.21.0/24 | No                      |
+
+Update `terraform/network.tf` with
+
+```tf
+# Availability Zone
+
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+
+# VPC
+
+resource "aws_vpc" "main" {
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = {
+    Name = "votingapp-vpc-${local.student}"
+  }
+}
+
+# Public Subnet
+
+resource "aws_subnet" "public" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.public_subnet_cidr
+  availability_zone       = data.aws_availability_zones.available.names[0]
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "votingapp-public-${local.student}"
+  }
+}
+
+# Private Worker Subnet
+
+resource "aws_subnet" "worker" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.worker_subnet_cidr
+  availability_zone       = data.aws_availability_zones.available.names[0]
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "votingapp-worker-${local.student}"
+  }
+}
+
+# Private Data Subnet
+
+resource "aws_subnet" "data" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = var.data_subnet_cidr
+  availability_zone       = data.aws_availability_zones.available.names[0]
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "votingapp-data-${local.student}"
+  }
+}
+```
