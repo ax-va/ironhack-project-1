@@ -48,6 +48,21 @@ tfplan
 crash.*.log
 ```
 
+Commit Types
+
+| Type     | Meaning                                          |
+|----------|--------------------------------------------------|
+| feat     | Introduce new functionality                      |
+| fix      | Fix a bug                                        |
+| docs     | Update documentation                             |
+| refactor | Restructure code without changing functionality  |
+| chore    | Perform maintenance or housekeeping tasks        |
+| test     | Add or update tests                              |
+| style    | Change code formatting without changing logic    |
+| perf     | Improve performance                              |
+| ci       | Change CI/CD configuration                       |
+| build    | Change build system or dependencies              |
+
 ### Phase 1
 
 #### Network Parameters
@@ -400,3 +415,50 @@ EOF
 | variables.tf       | Input variable declarations     |
 | terraform.tfvars   | Input variable values           |
 
+### Phase 4: Terraform SSH Key Pair
+
+#### Architecture & Parameters
+
+| Parameter          | Value                     |
+|--------------------|---------------------------|
+| Key Algorithm      | ED25519                   |
+| Key Size           | 256 bits (public key)     |
+| AWS Key Pair Name  | votingapp-dev-delorian    |
+| Local Private Key  | votingapp.pem             |
+| File Permissions   | 0600                      |
+| Managed by         | Terraform                 |
+| Used by            | Web, Worker, Data Servers |
+
+Update `terraform/keypair.tf` with
+
+```tf
+resource "tls_private_key" "ssh" {
+  algorithm = "ED25519"
+}
+
+resource "aws_key_pair" "ssh" {
+  key_name   = "votingapp-${local.student}"
+  public_key = tls_private_key.ssh.public_key_openssh
+}
+
+resource "local_sensitive_file" "ssh" {
+  content         = tls_private_key.ssh.private_key_pem
+  filename        = "${path.module}/../votingapp.pem"
+  file_permission = "0600"
+}
+```
+
+AWS Key Pair
+
+| Component    | Meaning                     |
+|--------------|-----------------------------|
+| aws_key_pair | Resource type               |
+| ssh          | Local resource name         |
+
+Local Sensitive File
+
+| Component          | Meaning                  |
+|--------------------|--------------------------|
+| tls_private_key    | Resource type            |
+| ssh                | Local resource name      |
+| public_key_openssh | Computed attribute       |
