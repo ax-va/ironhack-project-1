@@ -2913,7 +2913,41 @@ systemd/result.service
 systemd/vote.service
 systemd/worker.service
 ```
+## Destroy & Teardown
 
+### Terraform Destroy
+
+```console
+$ terraform -chdir=terraform destroy
+...
+Destroy complete! Resources: 33 destroyed.
+```
+
+### Local Cleanup
+
+```console
+$ rm -f terraform/tfplan ssh_config .known_hosts
+```
+
+### Teardown Verification
+
+```console
+$ ./verify-teardown.sh
+Checking account 686699774218, region us-east-1
+Your handle: dev-delorian
+PASS  no running or stopped EC2 instance tagged Project=votingapp and student=dev-delorian
+PASS  no NAT Gateway left (they bill every hour)
+PASS  no Elastic IP tagged Project=votingapp
+PASS  no VPC tagged Project=votingapp
+PASS  no Route 53 private zone of yours (Project=votingapp, student=dev-delorian) left
+PASS  no DHCP options set tagged Project=votingapp
+PASS  no key pair tagged Project=votingapp and student=dev-delorian
+PASS  no EBS volume tagged Project=votingapp and student=dev-delorian
+FAIL  nothing else tagged Project=votingapp and student=dev-delorian is left (any type, any service)
+PASS  no private key (*.pem) or .secrets/ folder left in this repository
+
+NOT CLEAN: 1 leftover(s). Remove them and run this again.
+```
 
 ## Phase 6: Deployment Automation
 
