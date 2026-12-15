@@ -2154,6 +2154,11 @@ ubuntu@ip-10-40-11-132:~/worker$ sudo chmod -R u=rwX,g=rX,o= /opt/votingapp/work
 | REDIS_HOST  | 10.40.21.125 | Redis server         |
 | VOTING_MODE | every-click  | Vote processing mode |
 
+| Mode          | Behavior                          |
+| ------------- | --------------------------------- |
+| every-click   | Every submitted vote is counted   |
+| one-per-voter | One vote per voter ID is retained |
+
 create Configuration Directory:
 
 ```console
@@ -2181,7 +2186,7 @@ $ unset DB_PASSWORD
 ```
 
 | Component    | Description                                  |
-|--------------|----------------------------------------------|
+| ------------ | -------------------------------------------- |
 | read -r      | Read input without interpreting backslashes  |
 | read -s      | Read input silently without displaying it    |
 | read -p      | Display a prompt before reading input        |
@@ -2219,7 +2224,7 @@ EOF
 `[Unit]` = Service Metadata and Dependencies
 
 | Directive   | Description                              |
-|-------------|------------------------------------------|
+| ----------- | ---------------------------------------- |
 | Description | Human-readable service description       |
 | Wants       | Request network-online.target activation |
 | After       | Define service startup ordering          |
@@ -2227,7 +2232,7 @@ EOF
 `[Service]` = Process Configuration
 
 | Directive        | Description                         |
-|------------------|-------------------------------------|
+| ---------------- | ----------------------------------- |
 | Type=simple      | Run the application in foreground   |
 | User             | Dedicated system user               |
 | Group            | Dedicated system group              |
@@ -2239,9 +2244,9 @@ EOF
 
 `[Install]` = Automatic Startup
 
-| Directive                   | Description                          |
-|-----------------------------|--------------------------------------|
-| WantedBy=multi-user.target  | Enable startup in multi-user mode    |
+| Directive                  | Description                       |
+| -------------------------- | --------------------------------- |
+| WantedBy=multi-user.target | Enable startup in multi-user mode |
 
 Enable and Start Service:
 
@@ -2286,7 +2291,7 @@ Dec 15 11:50:50 ip-10-40-11-132 dotnet[4107]: Connected to db
 ```
 
 | Parameter  | Description                         |
-|------------|-------------------------------------|
+| ---------- | ----------------------------------- |
 | -u         | Filter logs by systemd unit         |
 | -n 30      | Display the last 30 log entries     |
 | --no-pager | Display output directly in terminal |
@@ -2309,11 +2314,11 @@ $ ssh -F ssh_config votingapp-web
 ubuntu@ip-10-40-1-124:~$ sudo apt install -y python3 python3-venv python3-pip
 ```
 
-| Package      | Purpose                            |
-|--------------|------------------------------------|
-| python3      | Python interpreter                 |
-| python3-venv | Create isolated Python environments|
-| python3-pip  | Install Python packages            |
+| Package      | Purpose                             |
+| ------------ | ----------------------------------- |
+| python3      | Python interpreter                  |
+| python3-venv | Create isolated Python environments |
+| python3-pip  | Install Python packages             |
 
 ```console
 ubuntu@ip-10-40-1-124:~$ python3 --version
@@ -2322,13 +2327,603 @@ Python 3.12.3
 
 #### Dedicated System User
 
+Create System User:
 
+```console
+ubuntu@ip-10-40-1-124:~$ sudo useradd \
+    --system \
+    --user-group \
+    --home-dir /var/lib/voting-vote \
+    --create-home \
+    --shell /usr/sbin/nologin \
+    voting-vote
+```
+
+Gunicorn 26 needs a home directory.
+
+Create Application Directory:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo mkdir -p /opt/votingapp/vote
+ubuntu@ip-10-40-1-124:~$ sudo chown root:voting-vote /opt/votingapp/vote
+ubuntu@ip-10-40-1-124:~$ sudo chmod 750 /opt/votingapp/vote
+```
+
+| Directory            | Owner       | Group       | Purpose                 |
+| -------------------- | ----------- | ----------- | ----------------------- |
+| /var/lib/voting-vote | voting-vote | voting-vote | Writable home directory |
+| /opt/votingapp/vote  | root        | voting-vote | Application and venv    |
+
+```console
+ubuntu@ip-10-40-1-124:~$ exit
+logout
+Connection to 98.80.198.126 closed.
+```
+
+#### Source Code Transfer
+
+Transfer Source Code:
+
+```console
+$ scp -F ssh_config -r vote votingapp-web:/home/ubuntu/
+requirements.txt                                                                                                              100%   43     0.3KB/s   00:00    
+app.py                                                                                                                        100% 2060    14.2KB/s   00:00    
+Dockerfile                                                                                                                    100% 1307    10.3KB/s   00:00    
+index.html                                                                                                                    100% 2010    11.2KB/s   00:00    
+style.css                                                                                                                     100% 1906    13.0KB/s   00:00    
+```
+
+#### Deploy Source Code
+
+Connect to Web Server
+
+```console
+$ ssh -F ssh_config votingapp-web
+```
+
+Deploy Source Code:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo cp -a ~/vote/. /opt/votingapp/vote/
+ubuntu@ip-10-40-1-124:~$ sudo chown -R root:voting-vote /opt/votingapp/vote
+ubuntu@ip-10-40-1-124:~$ sudo chmod -R u=rwX,g=rX,o= /opt/votingapp/vote
+```
+
+| Directory            | Owner       | Purpose                 |
+| -------------------- | ----------- | ----------------------- |
+| /home/ubuntu/vote    | ubuntu      | Transferred source code |
+| /opt/votingapp/vote  | root        | Deployed application    |
+| /var/lib/voting-vote | voting-vote | Writable home directory |
+
+#### Virtual Environment and Dependencies
+
+Create Virtual Environment:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo python3 -m venv /opt/votingapp/vote/.venv
+```
+
+Upgrade pip inside Virtual Environment
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo /opt/votingapp/vote/.venv/bin/python -m pip install --upgrade pip
+...
+Successfully installed pip-26.3.1
+```
+
+Install Application Dependencies:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo /opt/votingapp/vote/.venv/bin/python -m pip install \
+    -r /opt/votingapp/vote/requirements.txt
+...
+Successfully installed Flask-3.1.3 Redis-8.1.0 blinker-1.9.0 click-8.5.1 gunicorn-26.2.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9
+```
+
+Verify Dependencies:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo -u voting-vote /opt/votingapp/vote/.venv/bin/python -m pip check
+No broken requirements found.
+```
+
+#### Environment Configuration
+
+| Variable    | Value        | Purpose              |
+| ----------- | ------------ | -------------------- |
+| REDIS_HOST  | 10.40.21.125 | Redis server address |
+| REDIS_PORT  | 6379         | Redis listening port |
+| OPTION_A    | Cats         | First voting option  |
+| OPTION_B    | Dogs         | Second voting option |
+| VOTING_MODE | every-click  | Vote processing mode |
+
+| Mode          | Behavior                          |
+| ------------- | --------------------------------- |
+| every-click   | Every submitted vote is counted   |
+| one-per-voter | One vote per voter ID is retained |
+
+Create Configuration Directory:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo mkdir -p /etc/votingapp
+ubuntu@ip-10-40-1-124:~$ sudo chmod 750 /etc/votingapp
+```
+
+Create Environment File:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo bash -c 'umask 077; cat > /etc/votingapp/vote.env' <<'EOF'
+REDIS_HOST=10.40.21.125
+REDIS_PORT=6379
+OPTION_A=Cats
+OPTION_B=Dogs
+VOTING_MODE=every-click
+EOF
+```
+
+| Object    | Default Mode | umask | Result |
+| --------- | ------------ | ----- | ------ |
+| File      | 666          | 077   | 600    |
+| Directory | 777          | 077   | 700    |
+
+```
+0666 & ~0077 = 0600
+```
+
+| Command   | Purpose                                     |
+| --------- | ------------------------------------------- |
+| chmod 600 | Set permissions on an existing file         |
+| umask 077 | Restrict permissions on newly created files |
+
+#### systemd Service and Linux Capabilities
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo tee /etc/systemd/system/vote.service > /dev/null <<'EOF'
+[Unit]
+Description=Voting Application Vote
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=voting-vote
+Group=voting-vote
+WorkingDirectory=/opt/votingapp/vote
+EnvironmentFile=/etc/votingapp/vote.env
+ExecStart=/opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+```
+
+| Parameter          | Description                    |
+| ------------------ | ------------------------------ |
+| app:app            | Flask application in app.py    |
+| --bind 0.0.0.0:80  | Listen on all IPv4 interfaces  |
+| --workers 4        | Start four worker processes    |
+| --log-file -       | Write error logs to stderr     |
+| --access-logfile - | Write access logs to stdout    |
+| --keep-alive 0     | Set keep-alive timeout to zero |
+
+| Directive             | Description                           |
+|-----------------------|---------------------------------------|
+| AmbientCapabilities   | Grant the specified capability        |
+| CapabilityBoundingSet | Limit available capabilities          |
+| NoNewPrivileges       | Prevent gaining additional privileges |
+
+Enable and Start Service:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo systemctl daemon-reload
+ubuntu@ip-10-40-1-124:~$ sudo systemctl enable --now vote.service
+Created symlink /etc/systemd/system/multi-user.target.wants/vote.service → /etc/systemd/system/vote.service.
+```
+
+#### Service Health Verification
+
+Verify Service Status:
+
+```console
+ubuntu@ip-10-40-1-124:~$ systemctl status vote.service --no-pager
+● vote.service - Voting Application Vote
+     Loaded: loaded (/etc/systemd/system/vote.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-15 14:54:33 UTC; 45min ago
+   Main PID: 6131 (gunicorn)
+      Tasks: 6 (limit: 1753)
+     Memory: 101.3M (peak: 101.5M)
+        CPU: 1.921s
+     CGroup: /system.slice/vote.service
+             ├─6131 /opt/votingapp/vote/.venv/bin/python /opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+             ├─6132 /opt/votingapp/vote/.venv/bin/python /opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+             ├─6133 /opt/votingapp/vote/.venv/bin/python /opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+             ├─6134 /opt/votingapp/vote/.venv/bin/python /opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+             └─6135 /opt/votingapp/vote/.venv/bin/python /opt/votingapp/vote/.venv/bin/gunicorn app:app --bind 0.0.0.0:80 --workers 4 --log-file - --access-logfile - --keep-alive 0
+
+Dec 15 14:54:33 ip-10-40-1-124 systemd[1]: Started vote.service - Voting Application Vote.
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Starting gunicorn 26.2.0
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Listening at: http://0.0.0.0:80 (6131)
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Using worker: sync
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6132]: [2026-12-15 14:54:33 +0000] [6132] [INFO] Booting worker with pid: 6132
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6133]: [2026-12-15 14:54:33 +0000] [6133] [INFO] Booting worker with pid: 6133
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6134]: [2026-12-15 14:54:33 +0000] [6134] [INFO] Booting worker with pid: 6134
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6135]: [2026-12-15 14:54:33 +0000] [6135] [INFO] Booting worker with pid: 6135
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Control socket listening at /var/lib/voting-vote/.gunicorn/gunicorn.ctl
+Dec 15 15:25:56 ip-10-40-1-124 gunicorn[6135]: 45.140.222.140 - - [15/Dec/2026:15:25:56 +0000] "GET / HTTP/1.1" 200 1395 "-" "Mozilla/5.0 (compatible; CriminalIP/1.0; …minalip.io/)"
+Hint: Some lines were ellipsized, use -l to show in full.
+```
+
+Verify Application Logs:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo journalctl -u vote.service -n 30 --no-pager
+Dec 15 14:54:33 ip-10-40-1-124 systemd[1]: Started vote.service - Voting Application Vote.
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Starting gunicorn 26.2.0
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Listening at: http://0.0.0.0:80 (6131)
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Using worker: sync
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6132]: [2026-12-15 14:54:33 +0000] [6132] [INFO] Booting worker with pid: 6132
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6133]: [2026-12-15 14:54:33 +0000] [6133] [INFO] Booting worker with pid: 6133
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6134]: [2026-12-15 14:54:33 +0000] [6134] [INFO] Booting worker with pid: 6134
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6135]: [2026-12-15 14:54:33 +0000] [6135] [INFO] Booting worker with pid: 6135
+Dec 15 14:54:33 ip-10-40-1-124 gunicorn[6131]: [2026-12-15 14:54:33 +0000] [6131] [INFO] Control socket listening at /var/lib/voting-vote/.gunicorn/gunicorn.ctl
+Dec 15 15:25:56 ip-10-40-1-124 gunicorn[6135]: 45.140.222.140 - - [15/Dec/2026:15:25:56 +0000] "GET / HTTP/1.1" 200 1395 "-" "Mozilla/5.0 (compatible; CriminalIP/1.0; +https://security.criminalip.io/)"
+Dec 15 15:41:12 ip-10-40-1-124 gunicorn[6133]: 201.159.94.2 - - [15/Dec/2026:15:41:12 +0000] "POST / HTTP/1.0" 400 167 "-" "-"
+Dec 15 15:41:12 ip-10-40-1-124 gunicorn[6135]: 201.159.94.2 - - [15/Dec/2026:15:41:12 +0000] "GET /nms_probe_852520.aspx HTTP/1.1" 404 207 "-" "-"
+```
+
+Verify Non-root Execution:
+
+```console
+ubuntu@ip-10-40-1-124:~$ ps -eo user:20,group:20,pid,comm | grep gunicorn
+voting-vote          voting-vote             6131 gunicorn
+voting-vote          voting-vote             6132 gunicorn
+voting-vote          voting-vote             6133 gunicorn
+voting-vote          voting-vote             6134 gunicorn
+voting-vote          voting-vote             6135 gunicorn
+```
+
+Verify HTTP Endpoint:
+
+```console
+ubuntu@ip-10-40-1-124:~$ curl -fsS -o /dev/null -w 'HTTP Status: %{http_code}\n' \
+    http://127.0.0.1/
+HTTP Status: 200
+```
+
+| Parameter    | Description                         |
+|--------------|-------------------------------------|
+| -f           | Fail on HTTP errors                 |
+| -s           | Disable progress output             |
+| -S           | Display errors in silent mode       |
+| -o /dev/null | Discard the response body           |
+| -w           | Display formatted response metadata |
+| %{http_code} | HTTP response status code           |
+
+127.0.0.1 -> Loopback Address (localhost)
+
+Verify Public Access on Local VM, Terminal B:
+
+```console
+$ terraform -chdir=terraform output -raw vote_url
+echo
+http://98.80.198.126
+```
+
+Open the Web Page in Browser: http://98.80.198.126
+
+Close the SSH connection with the Web Server:
+
+Terminal A
+
+```close
+ubuntu@ip-10-40-1-124:~$ exit
+logout
+Connection to 98.80.198.126 closed.
+```
 
 ### 5.3: Result Application
 
+#### Installing Node.js 24 LTS
+
+Connect the Web Server via SSH:
+
+```console
+$ ssh -F ssh_config votingapp-web
+```
+
+Install Node.js 24 LTS from NodeSource 
+because the standard Ubuntu 24.04's repository contains a older version:
+
+```console
+ubuntu@ip-10-40-1-124:~$ curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource_setup.sh
+ubuntu@ip-10-40-1-124:~$ sudo bash /tmp/nodesource_setup.sh
+ubuntu@ip-10-40-1-124:~$ sudo apt install -y nodejs
+ubuntu@ip-10-40-1-124:~$ rm /tmp/nodesource_setup.sh
+```
+
+Check:
+
+```console
+ubuntu@ip-10-40-1-124:~$ node --version
+npm --version
+v24.24.0
+11.21.3
+```
+
+#### Dedicated System User
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo useradd \
+    --system \
+    --user-group \
+    --home-dir /opt/votingapp/result \
+    --no-create-home \
+    --shell /usr/sbin/nologin \
+    voting-result
+```
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo mkdir -p /opt/votingapp/result
+sudo chown root:voting-result /opt/votingapp/result
+sudo chmod 750 /opt/votingapp/result
+```
+
+#### Source Code Transfer
+
+On Local VM, Terminal B:
+
+```console
+$ scp -F ssh_config -r result votingapp-web:/home/ubuntu/
+package-lock.json                                                                                                                                  100%   76KB 145.3KB/s   00:00    
+.dockerignore                                                                                                                                      100%   14     0.1KB/s   00:00    
+Dockerfile                                                                                                                                         100%  728     5.6KB/s   00:00    
+package.json                                                                                                                                       100%  331     2.5KB/s   00:00    
+server.js                                                                                                                                          100% 3417    23.7KB/s   00:00    
+angular.min.js                                                                                                                                     100%  148KB 258.3KB/s   00:00    
+app.js                                                                                                                                             100% 1536    11.4KB/s   00:00    
+index.html                                                                                                                                         100% 1406     9.4KB/s   00:00    
+style.css                                                                                                                                          100% 1751     6.8KB/s   00:00    
+socket.io.js                                                                                                                                       100%   49KB 140.5KB/s   00:00  
+```
+
+#### Dependencies Installation
+
+On the Web Server, Terminal A:
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo cp -a ~/result/. /opt/votingapp/result/
+ubuntu@ip-10-40-1-124:~$ sudo npm --prefix /opt/votingapp/result ci --omit=dev
+```
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo chown -R root:voting-result /opt/votingapp/result
+sudo chmod -R u=rwX,g=rX,o= /opt/votingapp/result
+```
+
+#### Environment Configuration
+
+```console
+ubuntu@ip-10-40-1-124:~$ read -rsp "PostgreSQL password: " DB_PASSWORD
+echo
+PostgreSQL password: 
+ubuntu@ip-10-40-1-124:~$ sudo bash -c 'umask 077; cat > /etc/votingapp/result.env' <<EOF
+PORT=8080
+PG_HOST=10.40.21.125
+PG_PORT=5432
+PG_USER=postgres
+PG_PASSWORD=${DB_PASSWORD}
+PG_DATABASE=postgres
+EOF
+ubuntu@ip-10-40-1-124:~$ unset DB_PASSWORD
+ubuntu@ip-10-40-1-124:~$ sudo chmod 600 /etc/votingapp/result.env
+```
+
+#### systemd Service
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo tee /etc/systemd/system/result.service > /dev/null <<'EOF'
+[Unit]
+Description=Voting Application Result
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=voting-result
+Group=voting-result
+WorkingDirectory=/opt/votingapp/result
+EnvironmentFile=/etc/votingapp/result.env
+ExecStart=/usr/bin/node /opt/votingapp/result/server.js
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+```
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo systemctl daemon-reload
+ubuntu@ip-10-40-1-124:~$ sudo systemctl enable --now result.service
+Created symlink /etc/systemd/system/multi-user.target.wants/result.service → /etc/systemd/system/result.service.
+```
+
+#### Service Health Verification
+
+```console
+ubuntu@ip-10-40-1-124:~$ systemctl status result.service --no-pager
+● result.service - Voting Application Result
+     Loaded: loaded (/etc/systemd/system/result.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-15 16:52:40 UTC; 4min 25s ago
+   Main PID: 7718 (MainThread)
+      Tasks: 11 (limit: 1753)
+     Memory: 22.4M (peak: 27.0M)
+        CPU: 632ms
+     CGroup: /system.slice/result.service
+             └─7718 /usr/bin/node /opt/votingapp/result/server.js
+
+Dec 15 16:52:40 ip-10-40-1-124 systemd[1]: Started result.service - Voting Application Result.
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: Connecting to db: host=10.40.21.125 port=5432 user=postgres database=postgres
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: App running on port 8080
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: Connected to db
+```
+
+```console
+ubuntu@ip-10-40-1-124:~$ sudo journalctl -u result.service -n 20 --no-pager
+Dec 15 16:52:40 ip-10-40-1-124 systemd[1]: Started result.service - Voting Application Result.
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: Connecting to db: host=10.40.21.125 port=5432 user=postgres database=postgres
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: App running on port 8080
+Dec 15 16:52:41 ip-10-40-1-124 node[7718]: Connected to db
+```
+
+Open in Browser: http://98.80.198.126:8080
+
 ### 5.4: End-to-End Testing
 
+Open in Browser: http://98.80.198.126
+
+Vote for Cat and once for Dog. 
+
+Refresh, vote again.
+
+Open in Browser: http://98.80.198.126:8080
+
+Check the results.
+
 ### 5.5: Reboot and Recovery Testing
+
+Reboot All Servers on Local VM, Terminal B:
+
+```console
+$ ssh -F ssh_config votingapp-data 'sudo reboot'
+$ ssh -F ssh_config votingapp-worker 'sudo reboot'
+$ ssh -F ssh_config votingapp-web 'sudo reboot'
+```
+
+### Automatic Service Recovery
+
+```console
+$ ssh -F ssh_config votingapp-data \
+    'systemctl is-active postgresql@16-main redis-server'
+active
+active
+```
+
+```console
+$ ssh -F ssh_config votingapp-worker \
+    'systemctl is-active worker.service'
+active
+```
+
+```console
+$ ssh -F ssh_config votingapp-web \
+    'systemctl is-active vote.service result.service'
+active
+active
+```
+
+#### Data Persistence and End-to-End Verification
+
+Check the previous votes: http://98.80.198.126:8080
+
+Open in Browser: http://98.80.198.126
+
+Vote for Cat.
+
+Check again: http://98.80.198.126:8080
+
+| Verification                | Expected Result |
+|-----------------------------|-----------------|
+| PostgreSQL automatic startup| Active          |
+| Redis automatic startup     | Active          |
+| Worker automatic startup    | Active          |
+| Vote automatic startup      | Active          |
+| Result automatic startup    | Active          |
+| Previous votes preserved    | Yes             |
+| New votes processed         | Yes             |
+
+#### Save systemd Unit Files
+
+##### Web-server: Vote & Result
+
+On Local VM:
+
+```console
+$ $ scp -F ssh_config \
+    votingapp-web:/etc/systemd/system/vote.service \
+    systemd/
+vote.service                                                                                                                                                           100%  544     2.0KB/s   00:00    
+```
+
+```console
+$ scp -F ssh_config \
+    votingapp-web:/etc/systemd/system/result.service \
+    systemd/
+result.service                                                                                                                                                         100%  371     1.1KB/s   00:00 
+```
+
+##### Worker-server: Worker
+
+```console
+$ scp -F ssh_config \
+    votingapp-worker:/etc/systemd/system/worker.service \
+    systemd/
+worker.service                                                                                                                                                         100%  374     0.9KB/s   00:00
+```
+
+##### Data-server: PostgreSQL & Redis
+
+Create a directory for Drop-in Configuration:
+
+```console
+$ mkdir -p \
+    systemd/postgresql@16-main.service.d \
+    systemd/redis-server.service.d
+```
+
+Copy configurations:
+
+```console
+$ scp -F ssh_config \
+    votingapp-data:/etc/systemd/system/postgresql@16-main.service.d/override.conf \
+    systemd/postgresql@16-main.service.d/
+override.conf                                                                                                                                                          100%   43     0.1KB/s   00:00 
+```
+
+```console
+$ scp -F ssh_config \
+    votingapp-data:/etc/systemd/system/redis-server.service.d/override.conf \
+    systemd/redis-server.service.d/
+override.conf                                                                                                                                                          100%   43     0.1KB/s   00:00 
+```
+
+##### Verify Directory Structure
+
+```console
+$ find systemd/ -type f | sort
+systemd/postgresql@16-main.service.d/override.conf
+systemd/README.md
+systemd/redis-server.service.d/override.conf
+systemd/result.service
+systemd/vote.service
+systemd/worker.service
+```
+
+
+## Phase 6: Deployment Automation
+
+
+
+
+
+
+
+
 
 
 
