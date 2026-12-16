@@ -2956,7 +2956,13 @@ NOT CLEAN: 1 leftover(s). Remove them and run this again.
 
 ### 6.1: Infrastructure Provisioning Automation
 
-Create the Terraform infrastructure script: `provision.sh`.
+Auomate the Terraform infrastructure creation: `provision.sh`.
+
+Validate its syntax:
+
+```console
+$ bash -n provision.sh
+```
 
 Make it executable:
 
@@ -2964,20 +2970,7 @@ Make it executable:
 $ chmod +x provision.sh
 ```
 
-Check its syntax:
-
-```console
-$ bash -n provision.sh
-```
-
-Run it
-```console
-$ ./provision.sh
-...
-[SUCCESS] Infrastructure provisioning completed.
-```
-
-Create the Teardown script: `teardown.sh`.
+Automate teardown: `teardown.sh`.
 
 Make it executable:
 
@@ -2985,10 +2978,23 @@ Make it executable:
 $ chmod +x teardown.sh
 ```
 
-Run it
+### 6.2: Deployment Automation
+
+Automate deployment: `deploy.sh`.
+
+Validate its syntax:
+
 ```console
-$ ./teardown.sh
+$ bash -n ~/Projects/ironhack-project-1/deploy.sh
 ```
+
+Make it executable:
+
+```console
+$ chmod +x ~/Projects/ironhack-project-1/deploy.sh
+```
+
+
 
 
 
