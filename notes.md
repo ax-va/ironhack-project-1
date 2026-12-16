@@ -2949,7 +2949,46 @@ PASS  no private key (*.pem) or .secrets/ folder left in this repository
 NOT CLEAN: 1 leftover(s). Remove them and run this again.
 ```
 
+# Day 3
+
+
 ## Phase 6: Deployment Automation
+
+### 6.1: Infrastructure Provisioning Automation
+
+Create the Terraform infrastructure script: `provision.sh`.
+
+Make it executable:
+
+```console
+$ chmod +x provision.sh
+```
+
+Check its syntax:
+
+```console
+$ bash -n provision.sh
+```
+
+Run it
+```console
+$ ./provision.sh
+...
+[SUCCESS] Infrastructure provisioning completed.
+```
+
+Create the Teardown script: `teardown.sh`.
+
+Make it executable:
+
+```console
+$ chmod +x teardown.sh
+```
+
+Run it
+```console
+$ ./teardown.sh
+```
 
 
 
