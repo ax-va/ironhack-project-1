@@ -20,8 +20,3 @@ rm -f "${TERRAFORM_DIR}/tfplan" \
       "${PROJECT_DIR}/.known_hosts"
 
 rm -rf "${PROJECT_DIR}/.secrets"
-
-# Verify teardown
-echo "[INFO] Verifying teardown..."
-
-"${PROJECT_DIR}/verify-teardown.sh"

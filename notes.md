@@ -2994,6 +2994,12 @@ Make it executable:
 $ chmod +x ~/Projects/ironhack-project-1/deploy.sh
 ```
 
+# Day 4
+
+## Phase 7: Documentation & Presentation
+
+### 7.1: Final Project README
+
 
 
 

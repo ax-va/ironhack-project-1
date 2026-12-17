@@ -1,0 +1,87 @@
+flowchart TB
+    USERS["Users / Browser"]
+    ADMIN["Administrator<br/>Terraform · Bash · SSH"]
+    S3[("Amazon S3<br/>Remote State<br/>Versioning · State Locking")]
+
+    subgraph AWS["AWS Cloud - us-east-1"]
+        subgraph VPC["VPC - 10.40.0.0/16"]
+            IGW["Internet Gateway"]
+
+            subgraph AZ["Single Availability Zone"]
+                subgraph PUBLIC["Public Subnet - 10.40.1.0/24"]
+                    direction TB
+                    PRT["Public Route Table<br/>0.0.0.0/0 → IGW"]
+                    NAT["NAT Gateway<br/>Elastic IP"]
+
+                    subgraph WEB["web-server - t3.small"]
+                        direction TB
+                        WSG["Web Security Group<br/>22: Admin IP /32<br/>80, 8080: Internet"]
+                        SSH["SSH Jump Host"]
+                        VOTE["Vote<br/>Python · Flask · Gunicorn<br/>TCP 80"]
+                        RESULT["Result<br/>Node.js · Express<br/>TCP 8080"]
+                    end
+                end
+
+                PRIVRT["Private Route Table<br/>0.0.0.0/0 → NAT"]
+
+                subgraph WORKERSUB["Private Subnet - 10.40.11.0/24"]
+                    subgraph WORKER["worker-server - t3.medium"]
+                        direction TB
+                        WKSG["Worker Security Group<br/>22: Web SG"]
+                        DOTNET["Worker<br/>.NET 10"]
+                    end
+                end
+
+                subgraph DATASUB["Private Subnet - 10.40.21.0/24"]
+                    subgraph DATA["data-server - t3.micro"]
+                        direction TB
+                        DSG["Data Security Group<br/>22: Web SG<br/>6379, 5432: Web and Worker SGs"]
+                        REDIS[("Redis<br/>TCP 6379 · AOF")]
+                        PG[("PostgreSQL 16<br/>TCP 5432")]
+                    end
+                end
+            end
+        end
+    end
+
+    USERS -->|"HTTP 80 / 8080"| IGW
+    ADMIN -->|"SSH 22"| IGW
+    ADMIN -.->|"Terraform state"| S3
+
+    IGW --- PRT
+    PRT --- WEB
+    NAT -.->|"Outbound internet"| IGW
+
+    WORKERSUB --- PRIVRT
+    DATASUB --- PRIVRT
+    PRIVRT -.-> NAT
+
+    SSH -.->|"ProxyJump · TCP 22"| WORKER
+    SSH -.->|"ProxyJump · TCP 22"| DATA
+
+    VOTE -->|"RPUSH · TCP 6379"| REDIS
+    DOTNET -->|"LPOP · TCP 6379"| REDIS
+    DOTNET -->|"INSERT · TCP 5432"| PG
+    RESULT -->|"SELECT · TCP 5432"| PG
+
+    classDef external fill:#f1f5f9,stroke:#64748b,color:#1e293b
+    classDef network fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+    classDef compute fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    classDef database fill:#ecfdf5,stroke:#059669,color:#064e3b
+    classDef security fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+
+    class USERS,ADMIN,S3 external
+    class IGW,NAT,PRT,PRIVRT network
+    class SSH,VOTE,RESULT,DOTNET compute
+    class REDIS,PG database
+    class WSG,WKSG,DSG security
+
+    style AWS fill:#f8fafc,stroke:#64748b,color:#334155
+    style VPC fill:#ffffff,stroke:#ea580c,color:#9a3412
+    style AZ fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 5,color:#334155
+    style PUBLIC fill:#f0fdf4,stroke:#16a34a,color:#166534
+    style WORKERSUB fill:#eff6ff,stroke:#2563eb,color:#1e40af
+    style DATASUB fill:#eff6ff,stroke:#2563eb,color:#1e40af
+    style WEB fill:#ffffff,stroke:#64748b,color:#334155
+    style WORKER fill:#ffffff,stroke:#64748b,color:#334155
+    style DATA fill:#ffffff,stroke:#64748b,color:#334155
