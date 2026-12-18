@@ -123,6 +123,12 @@ aws ec2 describe-instances \
     --no-cli-pager
 ```
 
+Here we can see all three EC2 instances.
+
+Only the web server has a public IP address.
+
+The Worker, Redis and PostgreSQL are not directly accessible from the internet.
+
 ```console
 PROJECT_DIR="$HOME/Projects/ironhack-project-1"
 
@@ -143,15 +149,6 @@ nc -vz -w 2 "${DATA_IP}" 5432
 
 As expected, SSH, Redis and PostgreSQL are not directly reachable from my local machine.
 
-Here we can see all three EC2 instances.
-
-Only the web server has a public IP address.
-
-The Worker, Redis and PostgreSQL are not directly accessible from the internet.
-
-I will now attempt to connect to their private addresses from my local machine.
-
-As expected, direct connections fail.
 
 ### 3.3. SSH through the Jump Host (45 seconds)
 
