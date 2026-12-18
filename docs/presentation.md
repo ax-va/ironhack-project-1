@@ -16,11 +16,17 @@ It hosts the Python-based Vote application and the Node.js-based Result applicat
 
 These two applications share a machine because both provide public-facing web interfaces.
 
-The worker server is a t3.medium instance with four gigabytes of RAM. I allocated more memory to this server because the deployment includes restoring dependencies and compiling the .NET application.
+The worker server is a t3.medium instance with four gigabytes of RAM. 
 
-The data server is a t3.micro instance hosting Redis and PostgreSQL. Both services share a machine to reduce infrastructure costs.
+I allocated more memory to this server because the deployment includes restoring dependencies and compiling the .NET application.
 
-Only the web server has a public IP address. The worker and data servers are located in private subnets.
+The data server is a t3.micro instance hosting Redis and PostgreSQL. 
+
+Both services share a machine to reduce infrastructure costs.
+
+Only the web server has a public IP address. 
+
+The worker and data servers are located in private subnets.
 
 The public subnet uses an Internet Gateway, while the private subnets use a NAT Gateway for outbound internet access.
 
