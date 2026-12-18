@@ -147,7 +147,7 @@ nc -vz -w 2 "${DATA_IP}" 6379
 nc -vz -w 2 "${DATA_IP}" 5432
 ```
 
-As expected, SSH, Redis and PostgreSQL are not directly reachable from my local machine.
+As expected, the Worker, Redis and PostgreSQL are not directly reachable from my local machine.
 
 
 ### 3.3. SSH through the Jump Host (45 seconds)
