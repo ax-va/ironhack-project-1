@@ -177,13 +177,11 @@ Here we can see the Worker service logs in the systemd journal.
 
 ### 3.4. Stop the Worker, vote, restart (1 minute 45 seconds)
 
-On the Worker Server:
+Now I will stop the Worker service to simulate a temporary service failure.
 
 ```console
 sudo systemctl stop worker
 ```
-
-Now I will stop the Worker service to simulate a temporary service failure.
 
 The Vote application and Redis are still running.
 
