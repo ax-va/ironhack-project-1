@@ -133,11 +133,15 @@ DATA_IP="$(terraform -chdir="${PROJECT_DIR}/terraform" \
     output -raw data_private_ip)"
 ```
 
+I am using Netcat to test TCP connectivity to the private servers.
+
 ```console
 nc -vz -w 2 "${WORKER_IP}" 22
 nc -vz -w 2 "${DATA_IP}" 6379
 nc -vz -w 2 "${DATA_IP}" 5432
 ```
+
+As expected, SSH, Redis and PostgreSQL are not directly reachable from my local machine.
 
 Here we can see all three EC2 instances.
 
