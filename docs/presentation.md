@@ -189,11 +189,6 @@ As you can see, the Vote application continues accepting votes, but the Result p
 
 The votes are waiting in the Redis queue.
 
-```console
-redis-cli -h "${DATA_IP}" LLEN votes
-```
-
-We can verify that the messages are waiting in Redis.
 
 Now I will restart the Worker.
 
