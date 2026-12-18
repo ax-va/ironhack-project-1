@@ -56,7 +56,9 @@ This connection uses Redis over TCP port 6379.
 
 The Data Security Group allows inbound traffic on port 6379 from the Web Security Group.
 
-The Vote application does not write directly to PostgreSQL. Redis acts as a message buffer and separates vote submission from vote processing.
+The Vote application does not write directly to PostgreSQL. 
+
+Redis acts as a message buffer and separates vote submission from vote processing.
 
 ### [Worker → Redis]
 
