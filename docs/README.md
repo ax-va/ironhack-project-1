@@ -124,6 +124,7 @@ Private IP addresses are obtained dynamically from Terraform outputs during depl
 │   ├── README.md
 │   ├── architecture.mmd
 │   └── architecture.png
+│   └── presentation.md
 ├── terraform/
 │   ├── providers.tf
 │   ├── variables.tf
