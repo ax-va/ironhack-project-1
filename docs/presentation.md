@@ -196,10 +196,6 @@ Now I will restart the Worker.
 sudo systemctl start worker
 ```
 
-```console
-sudo journalctl -u worker -n 10 --no-pager
-```
-
 The Worker retrieves the queued messages, processes them and stores the votes in PostgreSQL.
 
 The Result page now displays the updated results.
