@@ -214,8 +214,10 @@ During development, for example, I encountered inconsistent package availability
 
 For a larger infrastructure, I would introduce Ansible for configuration management and a CI/CD pipeline to build and distribute application artifacts.
 
-I would also introduce Route 53 private DNS for centralized service discovery instead of distributing private IP addresses through environment files.
+I would also introduce Route 53 private DNS for centralized service discovery. 
 
-Finally, I would improve database availability, message delivery reliability and monitoring.
+Instead of distributing private IP addresses through environment files, applications would use stable DNS names. 
+
+If a server's IP address changes, we would only need to update the corresponding DNS records, rather than reconfigure every dependent application.
 
 Thank you for your attention.
